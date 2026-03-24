@@ -7,6 +7,10 @@ from collections import Counter
 mp_hands = mp.solutions.hands
 mp_drawing = mp.solutions.drawing_utils
 
+_SRC_DIR = os.path.dirname(os.path.abspath(__file__))
+_PROJECT_DIR = os.path.dirname(_SRC_DIR)
+_DATA_FILE = os.path.join(_PROJECT_DIR, "data", "asl_data.npz")
+
 # Supported letters: A–Z except J and Z (motion-based in live demo)
 VALID_LABELS = [ch for ch in "ABCDEFGHIJKLMNOPQRSTUVWXYZ" if ch not in ("J", "Z")]
 
@@ -37,8 +41,8 @@ def main():
     current_label = ""
 
     # Load existing dataset if it exists (append mode)
-    if os.path.exists("asl_data.npz"):
-        data = np.load("asl_data.npz")
+    if os.path.exists(_DATA_FILE):
+        data = np.load(_DATA_FILE)
         X_old = data["X"]
         y_old = data["y"]
         X = list(X_old)
@@ -230,8 +234,8 @@ def main():
 
     X_arr = np.array(X)
     y_arr = np.array(y)
-    np.savez("asl_data.npz", X=X_arr, y=y_arr)
-    print("\nSaved combined dataset to asl_data.npz")
+    np.savez(_DATA_FILE, X=X_arr, y=y_arr)
+    print("\nSaved combined dataset to", _DATA_FILE)
     print("  Final total samples:", len(y_arr))
     final_counts = build_counts_dict(y_arr)
     print("  Final per-letter counts:")

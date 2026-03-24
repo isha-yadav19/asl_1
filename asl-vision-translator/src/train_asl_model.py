@@ -4,9 +4,12 @@ from sklearn.ensemble import RandomForestClassifier
 from sklearn.preprocessing import LabelEncoder
 from sklearn.metrics import accuracy_score, classification_report
 import joblib
+import os
 
-DATA_FILE = "asl_data.npz"
-MODEL_FILE = "asl_model.joblib"
+_SRC_DIR = os.path.dirname(os.path.abspath(__file__))
+_PROJECT_DIR = os.path.dirname(_SRC_DIR)
+DATA_FILE = os.path.join(_PROJECT_DIR, "data", "asl_data.npz")
+MODEL_FILE = os.path.join(_PROJECT_DIR, "models", "asl_model.joblib")
 
 
 def main():

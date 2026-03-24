@@ -2,11 +2,14 @@ import cv2
 import mediapipe as mp
 import numpy as np
 import joblib
+import os
 
 mp_hands = mp.solutions.hands
 mp_drawing = mp.solutions.drawing_utils
 
-MODEL_FILE = "asl_model.joblib"
+_SRC_DIR = os.path.dirname(os.path.abspath(__file__))
+_PROJECT_DIR = os.path.dirname(_SRC_DIR)
+MODEL_FILE = os.path.join(_PROJECT_DIR, "models", "asl_model.joblib")
 STABLE_FRAMES = 12  # how long a prediction must stay the same to be accepted
 
 # Motion J/Z settings
