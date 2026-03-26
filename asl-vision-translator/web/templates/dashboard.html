@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ASL Vision Translator — Dashboard</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"/>
+</head>
+<body>
+  <div class="card wide">
+    <div class="header-row">
+      <h1>Welcome, {{ username }}</h1>
+      <a href="/logout" class="logout">Logout</a>
+    </div>
+    <p class="subtitle">ASL Vision Translator is ready to run.</p>
+
+    <div class="steps">
+      <h2>How to launch the demo</h2>
+
+      <div class="step">
+        <span class="step-num">1</span>
+        <div>
+          <strong>Open a terminal</strong>
+          <p>Navigate to the project root folder.</p>
+        </div>
+      </div>
+
+      <div class="step">
+        <span class="step-num">2</span>
+        <div>
+          <strong>Run the live demo</strong>
+          <code>python asl-vision-translator/src/asl_live_demo.py</code>
+        </div>
+      </div>
+
+      <div class="step">
+        <span class="step-num">3</span>
+        <div>
+          <strong>Controls</strong>
+          <p>Hold a hand shape → letter commits after 12 stable frames.<br/>
+          Press <kbd>0</kbd> for J/Z motion mode &nbsp;|&nbsp;
+          <kbd>space</kbd> add space &nbsp;|&nbsp;
+          <kbd>b</kbd> backspace &nbsp;|&nbsp;
+          <kbd>q</kbd> quit</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

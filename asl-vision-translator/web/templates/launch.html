@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ASL Vision Translator — Launching</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"/>
+</head>
+<body>
+    <div class="card">
+    <div class="launch-icon">🤟</div>
+    <h1>Welcome, {{ username }}</h1>
+    <p class="subtitle">Choose your camera and launch the ASL demo.</p>
+
+    <form action="/launch" method="get" style="margin-top:20px;">
+      <label for="cam" style="display:block;text-align:left;color:#aaa;font-size:0.85rem;margin-bottom:6px;">Camera Index</label>
+      <select name="cam" id="cam" style="width:100%;padding:10px;background:#111;border:1px solid #333;border-radius:8px;color:#fff;font-size:0.95rem;margin-bottom:16px;">
+        <option value="0">0 — Default (built-in)</option>
+        <option value="1">1</option>
+        <option value="2">2</option>
+        <option value="3">3</option>
+        <option value="4">4</option>
+      </select>
+      <button type="submit">Launch ASL Demo</button>
+    </form>
+
+    <a href="/logout" class="logout-btn" style="margin-top:16px;display:inline-block;">Logout</a>
+  </div>
+</body>
+</html>

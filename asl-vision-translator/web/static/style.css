@@ -1,0 +1,126 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0f0f0f;
+  font-family: 'Segoe UI', sans-serif;
+  color: #f0f0f0;
+}
+
+.card {
+  background: #1a1a1a;
+  border: 1px solid #2a2a2a;
+  border-radius: 12px;
+  padding: 40px;
+  width: 100%;
+  max-width: 400px;
+  text-align: center;
+}
+
+h1 { font-size: 1.5rem; color: #00ff88; margin-bottom: 6px; }
+.subtitle { color: #888; font-size: 0.9rem; margin-bottom: 24px; }
+
+.error {
+  background: #3a1a1a;
+  border: 1px solid #ff4444;
+  color: #ff6666;
+  padding: 10px 14px;
+  border-radius: 8px;
+  margin-bottom: 16px;
+  font-size: 0.88rem;
+  text-align: left;
+}
+
+label {
+  display: block;
+  font-size: 0.85rem;
+  color: #aaa;
+  margin-bottom: 6px;
+  text-align: left;
+}
+
+input {
+  width: 100%;
+  padding: 10px 14px;
+  background: #111;
+  border: 1px solid #333;
+  border-radius: 8px;
+  color: #fff;
+  font-size: 0.95rem;
+  margin-bottom: 16px;
+  outline: none;
+  transition: border 0.2s;
+}
+
+input:focus { border-color: #00ff88; }
+
+button {
+  width: 100%;
+  padding: 11px;
+  background: #00ff88;
+  color: #000;
+  font-weight: 700;
+  font-size: 0.95rem;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.2s;
+  margin-top: 4px;
+}
+
+button:hover { background: #00cc6a; }
+
+.switch {
+  margin-top: 20px;
+  font-size: 0.85rem;
+  color: #666;
+}
+
+.switch a { color: #00ff88; text-decoration: none; }
+.switch a:hover { text-decoration: underline; }
+
+/* Launch page */
+.launch-icon { font-size: 3rem; margin-bottom: 16px; }
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #111;
+  border: 1px solid #2a2a2a;
+  border-radius: 20px;
+  padding: 8px 18px;
+  font-size: 0.85rem;
+  color: #00ff88;
+  margin: 20px 0;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  background: #00ff88;
+  border-radius: 50%;
+  animation: pulse 1.2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+.logout-btn {
+  display: inline-block;
+  margin-top: 8px;
+  font-size: 0.82rem;
+  color: #888;
+  text-decoration: none;
+  border: 1px solid #333;
+  padding: 6px 16px;
+  border-radius: 6px;
+  transition: color 0.2s;
+}
+
+.logout-btn:hover { color: #ff6666; border-color: #ff6666; }

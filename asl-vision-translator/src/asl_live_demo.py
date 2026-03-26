@@ -3,9 +3,40 @@ import mediapipe as mp
 import numpy as np
 import joblib
 import os
+import threading
+import queue
+import argparse
+import win32com.client
 
 mp_hands = mp.solutions.hands
 mp_drawing = mp.solutions.drawing_utils
+
+# Speech engine using Windows SAPI via win32com
+_speech_queue = queue.Queue()
+
+def _speech_worker():
+    import pythoncom
+    pythoncom.CoInitialize()
+    speaker = win32com.client.Dispatch("SAPI.SpVoice")
+    # Explicitly set to Speakers output
+    outputs = speaker.GetAudioOutputs()
+    speaker.AudioOutput = outputs.Item(0)
+    while True:
+        text = _speech_queue.get()
+        if text is None:
+            break
+        try:
+            speaker.Speak(text)
+        except Exception as e:
+            print(f"[Speech] Error: {e}")
+    pythoncom.CoUninitialize()
+
+_speech_thread = threading.Thread(target=_speech_worker, daemon=True)
+_speech_thread.start()
+
+def speak(text):
+    print(f"[Speech] Queuing: {text}")
+    _speech_queue.put(text)
 
 _SRC_DIR = os.path.dirname(os.path.abspath(__file__))
 _PROJECT_DIR = os.path.dirname(_SRC_DIR)
@@ -82,8 +113,8 @@ def apply_suggestion(text_chars, suggestion):
 
 def draw_side_panel(frame, text_chars, current_letter, motion_mode, motion_target, current_word, suggestions):
     h, w, _ = frame.shape
-    panel_width = 280
-    x0 = w - panel_width
+    panel_width = w
+    x0 = 0
     y0 = 0
     x1 = w
     y1 = h
@@ -138,7 +169,7 @@ def draw_side_panel(frame, text_chars, current_letter, motion_mode, motion_targe
     )
 
     text = "".join(text_chars)
-    max_chars_per_line = 18
+    max_chars_per_line = 10
     lines = [text[i: i + max_chars_per_line] for i in range(0, len(text), max_chars_per_line)]
 
     y_text = 155
@@ -148,38 +179,38 @@ def draw_side_panel(frame, text_chars, current_letter, motion_mode, motion_targe
             line,
             (x0 + 20, y_text),
             cv2.FONT_HERSHEY_SIMPLEX,
-            0.52,
+            1.1,
             (255, 255, 255),
-            1,
+            2,
             cv2.LINE_AA,
         )
-        y_text += 22
+        y_text += 40
 
     # Current word & suggestions
-    y_word = y_text + 5
+    y_word = y_text + 10
     cv2.putText(
         frame,
         f"Word: {current_word if current_word else '-'}",
         (x0 + 20, y_word),
         cv2.FONT_HERSHEY_SIMPLEX,
-        0.5,
-        (200, 200, 200),
-        1,
+        1.1,
+        (0, 255, 180),
+        2,
         cv2.LINE_AA,
     )
 
-    y_sugg = y_word + 25
+    y_sugg = y_word + 42
     cv2.putText(
         frame,
         "Suggestions:",
         (x0 + 20, y_sugg),
         cv2.FONT_HERSHEY_SIMPLEX,
-        0.5,
+        0.75,
         (180, 180, 180),
         1,
         cv2.LINE_AA,
     )
-    y_sugg += 22
+    y_sugg += 36
 
     for i, word in enumerate(suggestions[:3]):
         line = f"{i+1}: {word}"
@@ -188,12 +219,12 @@ def draw_side_panel(frame, text_chars, current_letter, motion_mode, motion_targe
             line,
             (x0 + 25, y_sugg),
             cv2.FONT_HERSHEY_SIMPLEX,
-            0.48,
+            1.0,
             (0, 255, 255),
-            1,
+            2,
             cv2.LINE_AA,
         )
-        y_sugg += 20
+        y_sugg += 38
 
     if not suggestions:
         cv2.putText(
@@ -286,6 +317,10 @@ def compute_path_length(points):
 
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--cam", type=int, default=None)
+    args = parser.parse_args()
+
     # Load trained model (A–I, K–Y)
     bundle = joblib.load(MODEL_FILE)
     clf = bundle["model"]
@@ -293,9 +328,18 @@ def main():
 
     print("Loaded model. Classes:", list(le.classes_))
 
-    cap = cv2.VideoCapture(0)
+    # Auto-detect available cameras
+    available = [i for i in range(5) if cv2.VideoCapture(i).isOpened()]
+    print("Available camera indices:", available)
+
+    if args.cam is not None:
+        cam_index = args.cam
+    else:
+        raw = input(f"Choose camera index {available} (default 0): ").strip()
+        cam_index = int(raw) if raw else 0
+    cap = cv2.VideoCapture(cam_index)
     if not cap.isOpened():
-        print("Could not open webcam.")
+        print(f"Could not open camera {cam_index}.")
         return
 
     last_pred = ""
@@ -311,8 +355,8 @@ def main():
     motion_target = None  # "J" or "Z"
     motion_points = []    # list of (x, y) normalized
 
-    # Last computed suggestions for keys 1–3
     last_suggestions = []
+    last_spoken_word = ""
 
     with mp_hands.Hands(
         max_num_hands=1,
@@ -425,10 +469,19 @@ def main():
             suggestions = get_suggestions(current_word, VOCAB)
             last_suggestions = suggestions  # store for 1–3 keys
 
-            # Draw side panel
-            draw_side_panel(frame, text_chars, current_letter, motion_mode, motion_target, current_word, suggestions)
+            # Auto-speak when current word changes
+            if current_word and current_word != last_spoken_word:
+                speak(current_word)
+                last_spoken_word = current_word
+            elif not current_word:
+                last_spoken_word = ""
 
-            cv2.imshow("ASL Live ML Demo + Motion J/Z + Suggestions", frame)
+            # Create side panel as separate image and concatenate
+            panel = np.zeros((h, 480, 3), dtype=np.uint8)
+            draw_side_panel(panel, text_chars, current_letter, motion_mode, motion_target, current_word, suggestions)
+            combined = np.hstack((frame, panel))
+
+            cv2.imshow("ASL Live ML Demo + Motion J/Z + Suggestions", combined)
             key = cv2.waitKey(1) & 0xFF
 
             # Keyboard controls
@@ -440,7 +493,10 @@ def main():
                 if text_chars:
                     text_chars.pop()
             elif key == ord(" "):
+                word_to_speak = get_current_word(text_chars)
                 text_chars.append(" ")
+                if word_to_speak:
+                    speak(word_to_speak)
 
             # Accept suggestion 1/2/3
             elif key in (ord("1"), ord("2"), ord("3")):
@@ -449,6 +505,7 @@ def main():
                     chosen = last_suggestions[idx]
                     print(f"Applied suggestion: {chosen}")
                     apply_suggestion(text_chars, chosen)
+                    speak(chosen)
 
             # Start motion mode (0)
             elif key == ord("0"):
